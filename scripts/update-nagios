@@ -56,6 +56,8 @@ function do_build() {
   local -A srcdirs
   for file in "${args[@]}"; do
     debug -3 "Compiling '$file'"
+    [[ -f $file && -r $file ]] ||
+      fatal "$file: not a readable file"
     if [[ ${file} =~ .*\.cfg$ ]]; then
       [[ $file == */* ]] && srcdir=${file%/*} || srcdir=.
       [[ ${srcdirs[$srcdir]} ]] || srcdirs[$srcdir]=${#srcdirs[@]}
@@ -171,6 +173,8 @@ function do_build() {
         fi
 
       done < <(xls2bash "$file" --detect-headers --ignore-comments | iconv -f cp1252 -t utf8)
+    else
+      warning "$file: ignored, not a .cfg or .xls file"
     fi
   done # for file
 
