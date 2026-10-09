@@ -52,15 +52,22 @@ function do_build() {
   # Source nagzen script with functions to manage centreon objects
   source ${0%/*}/nagzen
 
+  local cfgfile srcdir
+  local -A srcdirs
   for file in "${args[@]}"; do
     debug -3 "Compiling '$file'"
     if [[ ${file} =~ .*\.cfg$ ]]; then
+      [[ $file == */* ]] && srcdir=${file%/*} || srcdir=.
+      [[ ${srcdirs[$srcdir]} ]] || srcdirs[$srcdir]=${#srcdirs[@]}
+      printf -v cfgfile '%s/%02d_%s' $cfgdir ${srcdirs[$srcdir]} ${file##*/}
+      [[ -e $cfgfile ]] &&
+        fatal "$file: output ${cfgfile##*/} already exists, duplicate filename?"
       local temp=$(mktemp)
       tr -d '\r' < $file > $temp
-      source $temp > $cfgdir/00_${file##*/} ||
+      source $temp > $cfgfile ||
         { rm -f $temp; fatal "source $file returns code $?"; }
       rm -f $temp
-      host-end >> $cfgdir/00_${file##*/} ||
+      host-end >> $cfgfile ||
         fatal "host-end() returns code $?"
     elif [[ ${file} =~ .*\.xls$ ]]; then
       while read -r ; do
