@@ -30,7 +30,7 @@ define service {
   register             0
   name                 _linux-ssh2244:adm-ssh
   display_name         ADM-SSH
-  use                  generic-service
+  use                  _linux:adm-ssh
 }
 
 #### myserver:_linux-ssh2244 ####

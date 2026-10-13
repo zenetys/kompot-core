@@ -45,7 +45,7 @@ define service {
   register             0
   name                 _custom-linux:adm-ssh
   display_name         ADM-SSH
-  use                  generic-service
+  use                  _linux:adm-ssh
 }
 
 #### _my-custom:_custom-linux ####

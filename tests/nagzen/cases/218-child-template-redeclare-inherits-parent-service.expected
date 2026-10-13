@@ -1,0 +1,59 @@
+define service {
+  check_command        check-dummy
+  __WARNING            90
+  __CRITICAL           95
+  __FILTER_TRAY        .*
+  register             0
+  name                 tray-usage
+  use                  generic-service
+}
+#### _device ####
+define host {
+  register             0
+  name                 _device
+  use                  generic-host
+}
+define service {
+  register             0
+  name                 _device:paper
+  display_name         PAPER
+  use                  tray-usage
+}
+
+define service {
+  __WARNING            10:
+  __CRITICAL           
+  register             0
+  name                 _device:paper__1
+  display_name         PAPER
+  use                  _device:paper
+}
+
+#### _device-model:_device ####
+define host {
+  register             0
+  name                 _device-model
+  use                  _device
+}
+define service {
+  __FILTER_TRAY        ^tray1$
+  register             0
+  name                 _device-model:paper
+  display_name         PAPER
+  use                  _device:paper__1
+}
+
+#### dev01:_device-model ####
+define host {
+  host_name            dev01
+  display_name         dev01
+  address              10.0.0.1
+  use                  _device-model
+}
+define service {
+  service_description  PAPER
+  display_name         PAPER
+  host_name            dev01
+  use                  _device-model:paper
+}
+

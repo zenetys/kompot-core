@@ -44,7 +44,7 @@ define service {
   register             0
   name                 _debian2244:adm-ssh
   display_name         ADM-SSH
-  use                  generic-service
+  use                  _linux:adm-ssh
 }
 
 #### vipi:_debian2244 ####

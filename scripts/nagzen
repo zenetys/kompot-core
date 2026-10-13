@@ -635,8 +635,15 @@ function host-service() {
       # Inherit from the previous template (original or previous override)
       effective_use="${SERVICES[${CURRENT_HOST}:${desc}]}"
     else
-      # New service - compute 'use=' normally
-      effective_use="${use:-${SERVICES[${desc}]:-${DEFAULT_SERVICE_TEMPLATE}}}"
+      # New service - compute 'use=': explicit parent, else the service
+      # inherited from an ancestor template (latest version), else the
+      # standalone template of the same name, else the default
+      effective_use="${use}"
+      if [[ -z ${effective_use} && ${HOST_TEMPLATE[${CURRENT_HOST}]} ]] &&
+         find_service_template "${HOST_TEMPLATE[${CURRENT_HOST}]}" "${desc}" 1; then
+        effective_use="$REPLY"
+      fi
+      effective_use="${effective_use:-${SERVICES[${desc}]:-${DEFAULT_SERVICE_TEMPLATE}}}"
       template_name="${CURRENT_HOST}:${desc}"
       # Only add to HOST_SERVICES for new services (avoid duplicates)
       HOST_SERVICES[${CURRENT_HOST}]+="${dname}${LIST_SEP}"

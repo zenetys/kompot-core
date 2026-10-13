@@ -27,7 +27,7 @@ define service {
   register             0
   name                 _debian:adm-ssh
   display_name         ADM-SSH
-  use                  adm-ssh
+  use                  _linux:adm-ssh
 }
 
 define service {
