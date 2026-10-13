@@ -293,6 +293,7 @@ function propagate_standalone_reopen() {
       "display_name=${display}" \
       "use=${new_name}"
     SERVICE_USE[${svc_key}]="${new_name}"
+    SERVICES[${svc_key}]="${new_template}"
 
     # Propagate to descendant host templates
     propagate_to_children "${host_tpl}" "${svc_desc}" "${display}"
