@@ -56,6 +56,13 @@ function do_build() {
   local -A srcdirs srcfiles
   for file in "${args[@]}"; do
     debug -3 "Compiling '$file'"
+    if [[ ! -e $file && $file == *[*?[]* ]]; then
+      [[ $file == */* ]] && srcdir=${file%/*} || srcdir=.
+      [[ -d $srcdir ]] ||
+        fatal "$file: no file matches, directory '$srcdir' does not exist"
+      warning "$file: no file matches, skipped"
+      continue
+    fi
     [[ -f $file && -r $file ]] ||
       fatal "$file: not a readable file"
     realfile=$(realpath -- "$file")
