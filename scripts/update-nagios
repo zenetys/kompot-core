@@ -16,13 +16,24 @@ set -f
 PROGNAME=${0##*/}
 USAGE="${PROGNAME} [OPTIONS] ACTION ..."
 
+# highlight log levels when stderr is a terminal, disabled by NO_COLOR
+declare -A C=()
+if [[ -t 2 && -z $NO_COLOR ]]; then
+    C+=(
+        [fatal]=$'\x1b[7;91m'
+        [error]=$'\x1b[7;91m'
+        [warning]=$'\x1b[7;33m'
+        [reset]=$'\x1b[m'
+    )
+fi
+
 function info() {
     local i;
     local d=$(date +%Y-%m-%dT%H:%M:%S.%3N%z);
     local l=info
     [[ ${1:0:2} == -- ]] && l=${1:2} && shift
     for i in "$@"; do
-        printf '%s%s%s: %s\n' "${C[$l]}" "${l^^}" "${C[reset]}" "$i" >&2
+        printf '%s%s: %s%s\n' "${C[$l]}" "${l^^}" "$i" "${C[$l]:+${C[reset]}}" >&2
     done
 }
 

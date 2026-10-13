@@ -21,7 +21,7 @@ function log() {
     local l=info
     [[ ${1:0:2} == -- ]] && l=${1:2} && shift
     for i in "$@"; do
-        printf '%s%s%s: %s\n' "${C[$l]}" "${l^^}" "${C[reset]}" "$i" >&2
+        printf '%s%s: %s%s\n' "${C[$l]}" "${l^^}" "$i" "${C[$l]:+${C[reset]}}" >&2
     done
 }
 
@@ -722,8 +722,13 @@ declare -r LIST_SEP=' '
 declare VERBOSE=${VERBOSE:-1}
 declare XDEBUG=${XDEBUG:-0}
 
-# Color codes for log messages (empty by default, can be set externally)
-declare -A C=([notice]="" [info]="" [error]="" [warning]="" [fatal]="" [debug]="" [reset]="")
+# Color codes for log messages (empty by default, can be set externally,
+# eg. by update-nagios which sources this file)
+declare -gA C
+for _c in notice info error warning fatal debug reset; do
+  [[ -v C[$_c] ]] || C[$_c]=
+done
+unset _c
 declare -a ARGS=( )
 declare -A HOSTS=( )
 declare -A SERVICES=( )
