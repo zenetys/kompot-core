@@ -1,0 +1,6 @@
+# Client-specific E1/"engage" interfaces, see the matching commands in
+# configs/nagios/objects/pending/command.client-specific.snmp_interface_e1.cfg.disabled
+# check_snmp_interface_e1 (single admin+oper indicator) was never written, and
+# if-status gives text status values while the e1 commands expect numbers.
+
+service snmp-interface-e1:if-status  --template check_command=check_snmp_interface_e1 __IFACE=
