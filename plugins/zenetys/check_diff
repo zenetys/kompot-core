@@ -36,6 +36,14 @@ function onERROR() {
   exit 3
 }
 
+# value to display: no perfdata, no leading plugin status, no trailing space
+function value() {
+  local re='^(SNMP )?(OK|WARNING|CRITICAL|UNKNOWN)( -|:) '
+  local v="${1%%|*}"
+  [[ $v =~ $re ]] && v="${v:${#BASH_REMATCH[0]}}"
+  echo "${v%"${v##*[![:space:]]}"}"
+}
+
 trap onERROR ERR
 set -e
 
@@ -54,14 +62,14 @@ OUTPUT=$("$@")
 RET=$?
 OUTPUT="${OUTPUT//$'\r'}"
 [[ $RET != 0 ]] && echo "$OUTPUT" && exit $RET
-[[ "${OUTPUT%%|*}" == "$CACHED" ]] && echo "$OUTPUT" && exit $RET
+[[ "${OUTPUT%%|*}" == "$CACHED" ]] && echo "OK: $(value "$OUTPUT")" && exit 0
 if [[ -z $CACHED ]]; then
   mkdir -p "${CACHEDIR}"
   echo "${OUTPUT%%|*}" > "$CACHEFILE"
-  echo "DIFF OK: initialize with '${OUTPUT%%|*}'"
+  echo "OK: $(value "$OUTPUT")"
   exit 0
 fi
 
-echo "DIFF CRITICAL: '${OUTPUT%%|*}' differs from old value '${CACHED}'"
+echo "CRITICAL: Value changed: '$(value "$OUTPUT")' (was '$(value "$CACHED")')"
 exit 2
 
