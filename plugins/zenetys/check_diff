@@ -48,7 +48,7 @@ trap onERROR ERR
 set -e
 
 IFS="_"
-CACHEDIR=${CACHEDIR:-/var/lib/nagios4/plugins-cache/${0##*/}}
+CACHEDIR=${CACHEDIR:-/var/spool/nagios/plugins-cache/${0##*/}}
 SHASUM=( $(echo -n "$*" | sha1sum) )
 #CACHEFILE="${CACHEFILE:-${CACHEDIR%/}/${SHASUM[0]}}"
 CACHEFILE="${CACHEFILE:-${CACHEDIR%/}/${SHASUM%% *}}"

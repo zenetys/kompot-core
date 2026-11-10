@@ -14,7 +14,7 @@ function nagset-cache() {
   [[ ${#a[@]} == 0 ]] && exit 1
   eval local s=( $(IFS="_" ; echo -n "${a[*]:10}" | sha1sum) )
   [[ ${#s[@]} == 0 ]] && fatal "can't find cache"
-  echo "$value" > /var/lib/nagios4/plugins-cache/check_diff/${s[0]}
+  echo "$value" > /var/spool/nagios/plugins-cache/check_diff/${s[0]}
   [[ $? != 0 ]] && fatal "bad cache id '${s[0]}'"
   echo OK >&2
 }
